@@ -83,6 +83,7 @@ sealed interface ExtractionUiState {
         val record: AudioRecord,
         val batchCompletedCount: Int = 1,
         val batchFailedCount: Int = 0,
+        val batchRecords: List<AudioRecord> = listOf(record),
     ) : ExtractionUiState
 
     data class Failure(

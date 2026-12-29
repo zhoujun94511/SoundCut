@@ -7,7 +7,7 @@
 ## 1. MP3 编码引擎：`de.sciss:jump3r:1.0.5`
 
 - **组件名称**：jump3r（LAME 3.98.4 纯 Java 移植实现）
-- **版本与坐标**：`de.sciss:jump3r:1.0.5`（Maven Central）
+- **版本与坐标**：`de.sciss:jump3r:1.0.5`（[Maven Central](https://repo1.maven.org/maven2/de/sciss/jump3r/1.0.5/)）
 - **许可证**：GNU Lesser General Public License v2.1（LGPL-2.1）
 - **集成与合规说明**：
   - 通过 Gradle 依赖引入并编译为独立包名的 DEX 字节码运行；Release 开启 R8 压缩时，通过 `app/proguard-rules.pro` 中的 `-keep class de.sciss.jump3r.** { *; }` 保持类与符号不混淆、可识别且可替换。

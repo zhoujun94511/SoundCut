@@ -769,6 +769,11 @@ fun AppShell(
                                 text = AppI18n.s(R.string.advanced_trim_label),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .weight(1f, fill = false)
+                                    .padding(end = 8.dp),
                             )
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -783,6 +788,8 @@ fun AppShell(
                                     style = MaterialTheme.typography.labelMedium,
                                     fontFamily = FontFamily.Monospace,
                                     color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    softWrap = false,
                                 )
                                 Surface(
                                     onClick = {
@@ -823,6 +830,8 @@ fun AppShell(
                                             },
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            softWrap = false,
                                             color = if (isPreviewPlaying) {
                                                 MaterialTheme.colorScheme.onPrimary
                                             } else {
@@ -867,12 +876,16 @@ fun AppShell(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontFamily = FontFamily.Monospace,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false,
                             )
                             Text(
                                 text = AppI18n.s(R.string.advanced_total_duration, FormatUtils.formatDurationMs(inspection.durationMs)),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontFamily = FontFamily.Monospace,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false,
                             )
                         }
                     }

@@ -180,5 +180,5 @@ scripts/                跨平台构建打包、密钥签名验签、质量门�
 
 ## 致谢
 
-- MP3 编码引擎使用 [`de.sciss:jump3r:1.0.5`](https://github.com/Sciss/jump3r)（LAME 3.98.4 纯 Java 移植版），遵循 **GNU LGPL v2.1** 许可，合规声明与源码归档见 [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md)（应用内「设置 → 关于 → 开源许可」亦可直接查阅全文）。
+- MP3 编码引擎使用 [`de.sciss:jump3r:1.0.5`](https://repo1.maven.org/maven2/de/sciss/jump3r/1.0.5/)（LAME 3.98.4 纯 Java 移植版，由 Maven Central 托管），遵循 **GNU LGPL v2.1** 许可，合规声明与源码归档见 [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md)（应用内「设置 → 关于 → 开源许可」亦可直接查阅全文）。
 - 界面、存储、动效与本地播放基于 Jetpack Compose、Material 3、AndroidX DataStore、AndroidX Media3 ExoPlayer 与 [Lottie](https://github.com/airbnb/lottie-android)，均遵循 Apache 2.0 许可。

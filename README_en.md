@@ -182,5 +182,5 @@ This project's source code is licensed under the [MIT License](LICENSE).
 
 ## Acknowledgments
 
-- MP3 encoding uses [`de.sciss:jump3r:1.0.5`](https://github.com/Sciss/jump3r) (a pure-Java port of LAME 3.98.4), licensed under **GNU LGPL v2.1**. Full compliance notes and archived upstream sources are in [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md) (also viewable in-app under *Settings → About → Open Source Licenses*).
+- MP3 encoding uses [`de.sciss:jump3r:1.0.5`](https://repo1.maven.org/maven2/de/sciss/jump3r/1.0.5/) (a pure-Java port of LAME 3.98.4, hosted on Maven Central), licensed under **GNU LGPL v2.1**. Full compliance notes and archived upstream sources are in [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md) (also viewable in-app under *Settings → About → Open Source Licenses*).
 - UI, persistence, animations, and local playback build on Jetpack Compose, Material 3, AndroidX DataStore, AndroidX Media3 ExoPlayer, and [Lottie](https://github.com/airbnb/lottie-android), all under the Apache 2.0 License.

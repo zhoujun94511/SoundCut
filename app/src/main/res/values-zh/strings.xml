@@ -69,7 +69,7 @@
     <string name="settings_license_item_title">开源许可</string>
     <string name="settings_license_sheet_title">开源许可</string>
     <string name="settings_license_jump3r">LGPL v2.1</string>
-    <string name="settings_license_notice_summary">Apache-2.0 开源组件：\nJetpack Compose、Material 3、AndroidX Core / Activity / Lifecycle / DataStore / SplashScreen、Media3 ExoPlayer、Lottie Android、Kotlin Coroutines。\n许可全文：https://www.apache.org/licenses/LICENSE-2.0\n\nLGPL-2.1 开源组件：\nde.sciss:jump3r 1.0.5（LAME 3.98.4 纯 Java MP3 编码库）\n源码地址：https://github.com/Sciss/jump3r</string>
+    <string name="settings_license_notice_summary">Apache-2.0 开源组件：\nJetpack Compose、Material 3、AndroidX Core / Activity / Lifecycle / DataStore / SplashScreen、Media3 ExoPlayer、Lottie Android、Kotlin Coroutines。\n许可全文：https://www.apache.org/licenses/LICENSE-2.0\n\nLGPL-2.1 开源组件：\nde.sciss:jump3r 1.0.5（LAME 3.98.4 纯 Java MP3 编码库）\n源码归档（Maven Central）：https://repo1.maven.org/maven2/de/sciss/jump3r/1.0.5/</string>
     <string name="license_hide">关闭</string>
     <string name="playback_position">播放进度</string>
     <string name="channel_mono">单声道</string>

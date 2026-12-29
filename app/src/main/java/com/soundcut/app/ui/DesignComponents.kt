@@ -165,6 +165,8 @@ fun FormatIdentityBadge(
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
             color = fg,
+            maxLines = 1,
+            softWrap = false,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
         )
     }
@@ -202,6 +204,7 @@ fun StatusDotPill(
                 style = MaterialTheme.typography.labelSmall,
                 color = textColor,
                 maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -281,6 +284,9 @@ fun AppPreferenceRow(
                 text = trailingText,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         if (showChevron) {

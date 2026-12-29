@@ -69,7 +69,7 @@
     <string name="settings_license_item_title">Open Source Licenses</string>
     <string name="settings_license_sheet_title">Open Source Licenses</string>
     <string name="settings_license_jump3r">LGPL v2.1</string>
-    <string name="settings_license_notice_summary">Apache-2.0 Components:\nJetpack Compose, Material 3, AndroidX Core / Activity / Lifecycle / DataStore / SplashScreen, Media3 ExoPlayer, Lottie Android, Kotlin Coroutines.\nLicense: https://www.apache.org/licenses/LICENSE-2.0\n\nLGPL-2.1 Component:\nde.sciss:jump3r 1.0.5 (LAME 3.98.4 pure-Java MP3 encoder)\nSource: https://github.com/Sciss/jump3r</string>
+    <string name="settings_license_notice_summary">Apache-2.0 Components:\nJetpack Compose, Material 3, AndroidX Core / Activity / Lifecycle / DataStore / SplashScreen, Media3 ExoPlayer, Lottie Android, Kotlin Coroutines.\nLicense: https://www.apache.org/licenses/LICENSE-2.0\n\nLGPL-2.1 Component:\nde.sciss:jump3r 1.0.5 (LAME 3.98.4 pure-Java MP3 encoder)\nSource Archive (Maven Central): https://repo1.maven.org/maven2/de/sciss/jump3r/1.0.5/</string>
     <string name="license_hide">Close</string>
     <string name="playback_position">Playback position</string>
     <string name="channel_mono">Mono</string>

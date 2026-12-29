@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -207,6 +207,8 @@ fun LibraryTabContent(
                     Text(
                         text = AppI18n.s(R.string.library_search_hint),
                         style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 },
                 leadingIcon = {
@@ -269,6 +271,8 @@ fun LibraryTabContent(
                         },
                         style = MaterialTheme.typography.labelMedium,
                         color = if (batchMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                 }
             }
@@ -288,15 +292,19 @@ fun LibraryTabContent(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .padding(end = 4.dp),
                     ) {
                         TextButton(
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                             onClick = {
                                 val visibleIds = filteredRecords.map { it.id }.toSet()
                                 selectedIds = if (selectedIds.containsAll(visibleIds) && visibleIds.isNotEmpty()) {
@@ -306,17 +314,23 @@ fun LibraryTabContent(
                                 }
                             },
                         ) {
-                            Text(AppI18n.s(R.string.library_batch_select_all))
+                            Text(
+                                text = AppI18n.s(R.string.library_batch_select_all),
+                                maxLines = 1,
+                                softWrap = false,
+                            )
                         }
                         Text(
                             text = AppI18n.s(R.string.library_batch_selected_count, selectedRecords.size),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(0.dp),
                     ) {
                         if (ExportShareHelper.supportsZeroPermissionMusicSave) {
                             IconButton(
@@ -326,6 +340,7 @@ fun LibraryTabContent(
                                     batchMode = false
                                     selectedIds = emptySet()
                                 },
+                                modifier = Modifier.size(40.dp),
                             ) {
                                 Icon(
                                     imageVector = AppIcons.MusicNote,
@@ -339,6 +354,7 @@ fun LibraryTabContent(
                             onClick = {
                                 onBatchShareRecords(selectedRecords)
                             },
+                            modifier = Modifier.size(40.dp),
                         ) {
                             Icon(
                                 imageVector = AppIcons.IosShare,
@@ -354,6 +370,7 @@ fun LibraryTabContent(
                                     selectedIds = emptySet()
                                 }
                             },
+                            modifier = Modifier.size(40.dp),
                         ) {
                             Icon(
                                 imageVector = AppIcons.DeleteOutline,
@@ -466,10 +483,11 @@ fun LibraryTabContent(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                items(filteredRecords, key = { it.id }) { record ->
+                itemsIndexed(filteredRecords, key = { _, it -> it.id }) { index, record ->
                     val isChecked = record.id in selectedIds
                     LibraryItemStudioCard(
                         record = record,
+                        itemNumber = if (filteredRecords.size > 1) index + 1 else null,
                         playbackState = playbackState,
                         batchMode = batchMode,
                         isBatchSelected = isChecked,
@@ -569,6 +587,7 @@ fun LibraryTabContent(
 @Composable
 private fun LibraryItemStudioCard(
     record: AudioRecord,
+    itemNumber: Int? = null,
     playbackState: PlaybackUiState,
     batchMode: Boolean,
     isBatchSelected: Boolean,
@@ -625,9 +644,20 @@ private fun LibraryItemStudioCard(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
+                if (itemNumber != null) {
+                    Text(
+                        text = "%02d".format(itemNumber),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
                 if (batchMode) {
                     Box(
                         contentAlignment = Alignment.Center,
@@ -704,6 +734,7 @@ private fun LibraryItemStudioCard(
                 AudioTransportConsole(
                     record = record,
                     playbackState = playbackState,
+                    showPlayButton = false,
                     onTogglePlay = onTogglePlay,
                     onReplay = onReplay,
                     onSeek = onSeek,
@@ -725,55 +756,24 @@ private fun LibraryItemStudioCard(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .padding(end = 6.dp),
                     ) {
-                        Surface(
-                            color = if (isPlaying) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainer
-                            },
-                            shape = RoundedCornerShape(8.dp),
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable(role = Role.Button, onClick = onTogglePlay),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                            ) {
-                                Icon(
-                                    imageVector = if (isPlaying) AppIcons.Pause else Icons.Rounded.PlayArrow,
-                                    contentDescription = null,
-                                    tint = if (isPlaying) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                                    modifier = Modifier.size(17.dp),
-                                )
-                                Text(
-                                    text = if (isPlaying) {
-                                        AppI18n.s(R.string.action_pause)
-                                    } else {
-                                        AppI18n.s(R.string.action_play)
-                                    },
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (isPlaying) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                                )
-                            }
-                        }
                         if (record.isSaved) {
                             StatusDotPill(
                                 label = AppI18n.s(R.string.badge_saved),
                                 dotColor = semantic.success,
                                 containerColor = semantic.successContainer,
                                 textColor = semantic.onSuccessContainer,
+                            )
+                        } else {
+                            StatusDotPill(
+                                label = AppI18n.s(R.string.badge_generated),
+                                dotColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                textColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }

@@ -256,6 +256,7 @@ class ExtractionTaskCoordinator(
         val batchAnchorId = specs.first().taskId
         var lastSpec = specs.first()
         var lastRecord: AudioRecord? = null
+        val completedRecords = mutableListOf<AudioRecord>()
         var completedCount = 0
         var failedCount = 0
         var lastFailureSpec: TaskSpec? = null
@@ -310,6 +311,7 @@ class ExtractionTaskCoordinator(
                             )
                         }
                         lastRecord = record
+                        completedRecords.add(record)
                         producedForCurrent = null
                         completedCount++
                     }
@@ -354,6 +356,7 @@ class ExtractionTaskCoordinator(
                                 record = lastRecord!!,
                                 batchCompletedCount = completedCount,
                                 batchFailedCount = failedCount,
+                                batchRecords = completedRecords.toList(),
                             ),
                         )
                     } else {
@@ -409,8 +412,18 @@ class ExtractionTaskCoordinator(
     suspend fun markCurrentResultSaved(recordId: String) {
         stateMutex.withLock {
             val current = _uiState.value
-            if (current is ExtractionUiState.Success && current.record.id == recordId) {
-                _uiState.value = current.copy(record = current.record.copy(isSaved = true))
+            if (current is ExtractionUiState.Success &&
+                (current.record.id == recordId || current.batchRecords.any { it.id == recordId })
+            ) {
+                val updatedRecord = if (current.record.id == recordId) {
+                    current.record.copy(isSaved = true)
+                } else {
+                    current.record
+                }
+                val updatedBatch = current.batchRecords.map { rec ->
+                    if (rec.id == recordId) rec.copy(isSaved = true) else rec
+                }
+                _uiState.value = current.copy(record = updatedRecord, batchRecords = updatedBatch)
             }
         }
     }
@@ -418,8 +431,14 @@ class ExtractionTaskCoordinator(
     suspend fun onRecordRenamed(record: AudioRecord) {
         stateMutex.withLock {
             val current = _uiState.value
-            if (current is ExtractionUiState.Success && current.record.id == record.id) {
-                _uiState.value = current.copy(record = record)
+            if (current is ExtractionUiState.Success &&
+                (current.record.id == record.id || current.batchRecords.any { it.id == record.id })
+            ) {
+                val updatedRecord = if (current.record.id == record.id) record else current.record
+                val updatedBatch = current.batchRecords.map { rec ->
+                    if (rec.id == record.id) record else rec
+                }
+                _uiState.value = current.copy(record = updatedRecord, batchRecords = updatedBatch)
             }
         }
     }
@@ -431,8 +450,18 @@ class ExtractionTaskCoordinator(
     suspend fun onRecordsDeleted(recordIds: Set<String>) {
         stateMutex.withLock {
             val current = _uiState.value
-            if (current is ExtractionUiState.Success && current.record.id in recordIds) {
-                _uiState.value = ExtractionUiState.Idle
+            if (current is ExtractionUiState.Success) {
+                val remaining = current.batchRecords.filterNot { it.id in recordIds }
+                if (remaining.isEmpty() && current.record.id in recordIds) {
+                    _uiState.value = ExtractionUiState.Idle
+                } else if (remaining.size != current.batchRecords.size) {
+                    val nextPrimary = if (current.record.id in recordIds) remaining.last() else current.record
+                    _uiState.value = current.copy(
+                        record = nextPrimary,
+                        batchRecords = remaining,
+                        batchCompletedCount = remaining.size,
+                    )
+                }
             }
         }
     }

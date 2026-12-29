@@ -161,17 +161,18 @@ fun ExtractTabContent(
             is ExtractionUiState.Success -> {
                 LatestResultStudioCard(
                     record = state.record,
+                    batchRecords = state.batchRecords,
                     batchCompletedCount = state.batchCompletedCount,
                     batchFailedCount = state.batchFailedCount,
                     playbackState = playbackState,
-                    onTogglePlay = { onTogglePlay(state.record) },
-                    onReplay = { onReplay(state.record) },
-                    onSeek = { pos -> onSeek(state.record.id, pos) },
-                    onSeekRelative = { delta -> onSeekRelative(state.record.id, delta) },
+                    onTogglePlay = onTogglePlay,
+                    onReplay = onReplay,
+                    onSeek = onSeek,
+                    onSeekRelative = onSeekRelative,
                     onCycleSpeed = onCycleSpeed,
-                    onSave = { onSaveRecord(state.record) },
-                    onQuickSaveMusic = onQuickSaveMusic?.let { cb -> { cb(state.record) } },
-                    onShare = { onShareRecord(state.record) },
+                    onSave = onSaveRecord,
+                    onQuickSaveMusic = onQuickSaveMusic,
+                    onShare = onShareRecord,
                     onOpenLibrary = onOpenLibraryTab,
                 )
             }
@@ -338,8 +339,19 @@ private fun RecentQuickPreviewSection(
                         .padding(horizontal = 16.dp, vertical = 11.dp)
                         .testTag("recent_preview_${record.id}"),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    if (records.size > 1) {
+                        Text(
+                            text = "%02d".format(idx + 1),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                    }
                     Surface(
                         shape = CircleShape,
                         color = if (isPlaying) {
@@ -381,6 +393,8 @@ private fun RecentQuickPreviewSection(
                             style = MaterialTheme.typography.labelSmall,
                             fontFamily = FontFamily.Monospace,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     FormatIdentityBadge(
@@ -484,6 +498,9 @@ private fun StudioWorkbenchCard(
                         text = AppI18n.s(R.string.output_format_label),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(end = 8.dp),
                     )
                     // Compact active audio parameter pill (1-tap jump to Settings)
                     val summaryParts = buildList {
@@ -497,6 +514,7 @@ private fun StudioWorkbenchCard(
                         color = MaterialTheme.colorScheme.surfaceContainer,
                         shape = RoundedCornerShape(999.dp),
                         modifier = Modifier
+                            .weight(1f, fill = false)
                             .clip(RoundedCornerShape(999.dp))
                             .clickable(role = Role.Button, onClick = onOpenParamsClick),
                     ) {
@@ -509,6 +527,9 @@ private fun StudioWorkbenchCard(
                                 text = summaryParts,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
                             )
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
@@ -654,6 +675,8 @@ private fun FormatSegmentPill(
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
                     color = titleColor,
+                    maxLines = 1,
+                    softWrap = false,
                 )
                 Box(
                     contentAlignment = Alignment.Center,
@@ -744,6 +767,8 @@ private fun RunningConsoleCard(
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            softWrap = false,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
                         )
                     }
@@ -767,6 +792,8 @@ private fun RunningConsoleCard(
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            softWrap = false,
                         )
                     }
                     LinearProgressIndicator(
@@ -808,22 +835,25 @@ private fun RunningConsoleCard(
 @Composable
 private fun LatestResultStudioCard(
     record: AudioRecord,
+    batchRecords: List<AudioRecord> = listOf(record),
     batchCompletedCount: Int,
     batchFailedCount: Int = 0,
     playbackState: PlaybackUiState,
-    onTogglePlay: () -> Unit,
-    onReplay: () -> Unit,
-    onSeek: (Long) -> Unit,
-    onSeekRelative: ((Long) -> Unit)? = null,
+    onTogglePlay: (AudioRecord) -> Unit,
+    onReplay: (AudioRecord) -> Unit,
+    onSeek: (String, Long) -> Unit,
+    onSeekRelative: ((String, Long) -> Unit)? = null,
     onCycleSpeed: (() -> Unit)? = null,
-    onSave: () -> Unit,
-    onQuickSaveMusic: (() -> Unit)? = null,
-    onShare: () -> Unit,
+    onSave: (AudioRecord) -> Unit,
+    onQuickSaveMusic: ((AudioRecord) -> Unit)? = null,
+    onShare: (AudioRecord) -> Unit,
     onOpenLibrary: () -> Unit,
 ) {
     val semantic = ExtractorTheme.semantic
     val hasPartialFailure = batchFailedCount > 0
     val statusAccent = if (hasPartialFailure) semantic.warning else semantic.success
+    val displayBatch = if (batchRecords.size > 1) batchRecords else emptyList()
+
     AppSurfaceCard(
         borderColor = statusAccent.copy(alpha = 0.45f),
         modifier = Modifier
@@ -870,91 +900,235 @@ private fun LatestResultStudioCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                RecordBadgesRow(record)
+                if (displayBatch.isNotEmpty()) {
+                    FormatIdentityBadge(
+                        format = record.format,
+                        label = formatLabel(record.format),
+                    )
+                } else {
+                    RecordBadgesRow(record)
+                }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = record.displayFileName,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = buildMetaSummary(record),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            AudioTransportConsole(
-                record = record,
-                playbackState = playbackState,
-                onTogglePlay = onTogglePlay,
-                onReplay = onReplay,
-                onSeek = onSeek,
-                onSeekRelative = onSeekRelative,
-                onCycleSpeed = onCycleSpeed,
-            )
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Button(
-                    onClick = onSave,
-                    shape = RoundedCornerShape(999.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .testTag("latest_save_button"),
+            if (displayBatch.isNotEmpty()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Icon(AppIcons.SaveAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
+                    displayBatch.forEachIndexed { idx, item ->
+                        val isItemActive = playbackState.activeRecordId == item.id
+                        val isItemPlaying = isItemActive && playbackState.isPlaying
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                .padding(horizontal = 10.dp, vertical = 9.dp)
+                                .testTag("batch_result_item_${item.id}"),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = "%02d".format(idx + 1),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                                Surface(
+                                    onClick = { onTogglePlay(item) },
+                                    shape = CircleShape,
+                                    color = if (isItemPlaying) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f)
+                                    },
+                                    contentColor = if (isItemPlaying) {
+                                        MaterialTheme.colorScheme.onPrimary
+                                    } else {
+                                        MaterialTheme.colorScheme.primary
+                                    },
+                                    modifier = Modifier.size(36.dp),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = if (isItemPlaying) AppIcons.Pause else Icons.Rounded.PlayArrow,
+                                            contentDescription = if (isItemPlaying) {
+                                                AppI18n.s(R.string.action_pause)
+                                            } else {
+                                                AppI18n.s(R.string.action_play)
+                                            },
+                                            modifier = Modifier.size(19.dp),
+                                        )
+                                    }
+                                }
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                                ) {
+                                    Text(
+                                        text = item.displayFileName,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = "${FormatUtils.formatDurationMs(item.durationMs)} · ${FormatUtils.formatFileSize(item.sizeBytes)}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontFamily = FontFamily.Monospace,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(0.dp),
+                                ) {
+                                    if (onQuickSaveMusic != null && com.soundcut.app.export.ExportShareHelper.supportsZeroPermissionMusicSave) {
+                                        IconButton(
+                                            onClick = { onQuickSaveMusic(item) },
+                                            modifier = Modifier.size(34.dp),
+                                        ) {
+                                            Icon(
+                                                imageVector = AppIcons.MusicNote,
+                                                contentDescription = AppI18n.s(R.string.action_quick_save_music),
+                                                tint = if (item.isSaved) semantic.success else MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(18.dp),
+                                            )
+                                        }
+                                    }
+                                    IconButton(
+                                        onClick = { onSave(item) },
+                                        modifier = Modifier.size(34.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = AppIcons.SaveAlt,
+                                            contentDescription = AppI18n.s(R.string.action_save_short),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = { onShare(item) },
+                                        modifier = Modifier.size(34.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = AppIcons.IosShare,
+                                            contentDescription = AppI18n.s(R.string.action_share),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(17.dp),
+                                        )
+                                    }
+                                }
+                            }
+                            if (isItemActive) {
+                                AudioTransportConsole(
+                                    record = item,
+                                    playbackState = playbackState,
+                                    showPlayButton = false,
+                                    onTogglePlay = { onTogglePlay(item) },
+                                    onReplay = { onReplay(item) },
+                                    onSeek = { pos -> onSeek(item.id, pos) },
+                                    onSeekRelative = onSeekRelative?.let { cb -> { delta -> cb(item.id, delta) } },
+                                    onCycleSpeed = onCycleSpeed,
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = AppI18n.s(R.string.action_save),
+                        text = record.displayFileName,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = buildMetaSummary(record),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                OutlinedButton(
-                    onClick = onShare,
-                    shape = RoundedCornerShape(999.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .testTag("latest_share_button"),
-                ) {
-                    Icon(AppIcons.IosShare, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = AppI18n.s(R.string.action_share),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
 
-            if (onQuickSaveMusic != null && com.soundcut.app.export.ExportShareHelper.supportsZeroPermissionMusicSave) {
-                OutlinedButton(
-                    onClick = onQuickSaveMusic,
-                    shape = RoundedCornerShape(999.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 42.dp)
-                        .testTag("latest_quick_save_music_button"),
+                AudioTransportConsole(
+                    record = record,
+                    playbackState = playbackState,
+                    onTogglePlay = { onTogglePlay(record) },
+                    onReplay = { onReplay(record) },
+                    onSeek = { pos -> onSeek(record.id, pos) },
+                    onSeekRelative = onSeekRelative?.let { cb -> { delta -> cb(record.id, delta) } },
+                    onCycleSpeed = onCycleSpeed,
+                )
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Icon(AppIcons.MusicNote, contentDescription = null, modifier = Modifier.size(17.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = AppI18n.s(R.string.action_quick_save_music),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Button(
+                        onClick = { onSave(record) },
+                        shape = RoundedCornerShape(999.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("latest_save_button"),
+                    ) {
+                        Icon(AppIcons.SaveAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = AppI18n.s(R.string.action_save),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { onShare(record) },
+                        shape = RoundedCornerShape(999.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("latest_share_button"),
+                    ) {
+                        Icon(AppIcons.IosShare, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = AppI18n.s(R.string.action_share),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+
+                if (onQuickSaveMusic != null && com.soundcut.app.export.ExportShareHelper.supportsZeroPermissionMusicSave) {
+                    OutlinedButton(
+                        onClick = { onQuickSaveMusic(record) },
+                        shape = RoundedCornerShape(999.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 42.dp)
+                            .testTag("latest_quick_save_music_button"),
+                    ) {
+                        Icon(AppIcons.MusicNote, contentDescription = null, modifier = Modifier.size(17.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = AppI18n.s(R.string.action_quick_save_music),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
 
@@ -1032,6 +1206,7 @@ private fun CancelledNoticeCard(
 fun AudioTransportConsole(
     record: AudioRecord,
     playbackState: PlaybackUiState,
+    showPlayButton: Boolean = true,
     onTogglePlay: () -> Unit,
     onReplay: () -> Unit,
     onSeek: (Long) -> Unit,
@@ -1060,25 +1235,27 @@ fun AudioTransportConsole(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Surface(
-                    onClick = onTogglePlay,
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .testTag("playback_toggle"),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = if (isPlaying) AppIcons.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (isPlaying) {
-                                AppI18n.s(R.string.action_pause)
-                            } else {
-                                AppI18n.s(R.string.action_play)
-                            },
-                            modifier = Modifier.size(22.dp),
-                        )
+                if (showPlayButton) {
+                    Surface(
+                        onClick = onTogglePlay,
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .testTag("playback_toggle"),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = if (isPlaying) AppIcons.Pause else Icons.Rounded.PlayArrow,
+                                contentDescription = if (isPlaying) {
+                                    AppI18n.s(R.string.action_pause)
+                                } else {
+                                    AppI18n.s(R.string.action_play)
+                                },
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
                     }
                 }
 
@@ -1141,7 +1318,7 @@ fun AudioTransportConsole(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 48.dp, end = 8.dp),
+                    .padding(horizontal = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -1150,11 +1327,13 @@ fun AudioTransportConsole(
                     style = MaterialTheme.typography.labelSmall,
                     fontFamily = FontFamily.Monospace,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false,
                 )
                 if (isActive && (onSeekRelative != null || onCycleSpeed != null)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         if (onSeekRelative != null) {
                             Surface(
@@ -1168,6 +1347,8 @@ fun AudioTransportConsole(
                                     style = MaterialTheme.typography.labelSmall,
                                     fontFamily = FontFamily.Monospace,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                 )
                             }
@@ -1182,6 +1363,8 @@ fun AudioTransportConsole(
                                     style = MaterialTheme.typography.labelSmall,
                                     fontFamily = FontFamily.Monospace,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                 )
                             }
@@ -1205,6 +1388,8 @@ fun AudioTransportConsole(
                                     fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                                 )
                             }
@@ -1216,6 +1401,8 @@ fun AudioTransportConsole(
                     style = MaterialTheme.typography.labelSmall,
                     fontFamily = FontFamily.Monospace,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
 
