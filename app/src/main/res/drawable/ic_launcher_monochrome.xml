@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Monochrome SoundCut 5-bar prism glyph centered in 108dp adaptive safe zone (33..75) -->
+    <path
+        android:fillAlpha="0.32"
+        android:fillColor="#FF000000"
+        android:pathData="M34,66.5C34,64.8 35.4,63.5 37,63.5H71C72.6,63.5 74,64.8 74,66.5V70C74,72.5 72,74.5 69.5,74.5H38.5C36,74.5 34,72.5 34,70V66.5Z" />
+
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M40.25,52A2.25,2.25 0 0,1 42.5,54.25V65.75A2.25,2.25 0 0,1 38,65.75V54.25A2.25,2.25 0 0,1 40.25,52ZM47.12,44.5A2.25,2.25 0 0,1 49.37,46.75V65.75A2.25,2.25 0 0,1 44.87,65.75V46.75A2.25,2.25 0 0,1 47.12,44.5ZM54,38.5A2.25,2.25 0 0,1 56.25,40.75V65.75A2.25,2.25 0 0,1 51.75,65.75V40.75A2.25,2.25 0 0,1 54,38.5ZM60.88,46.5A2.25,2.25 0 0,1 63.13,48.75V65.75A2.25,2.25 0 0,1 58.63,65.75V48.75A2.25,2.25 0 0,1 60.88,46.5ZM67.75,53.5A2.25,2.25 0 0,1 70,55.75V65.75A2.25,2.25 0 0,1 65.5,65.75V55.75A2.25,2.25 0 0,1 67.75,53.5Z" />
+</vector>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AudioExtractor" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F4F6FA</item>
+    </style>
+
+    <style name="Theme.AudioExtractor.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#F4F6FA</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_brand_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.AudioExtractor</item>
+    </style>
+</resources>

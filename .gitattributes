@@ -1,0 +1,19 @@
+# Keep Unix scripts as LF so ./gradlew and ./scripts/*.sh never fail with "bad interpreter" on macOS / Linux
+* text=auto eol=lf
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.png binary
+*.jpg binary
+*.webp binary
+*.jar binary
+*.jks binary
+*.keystore binary
+*.apk binary
+*.aab binary
+*.mp4 binary
+*.mov binary
+*.webm binary
+*.mkv binary

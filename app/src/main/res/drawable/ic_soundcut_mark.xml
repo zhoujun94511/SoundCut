@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+
+    <!-- Rounded Cobalt-Blue App Icon Base (rx=9 in 32x32 viewport, 1:1 with welcome.html & splash.html) -->
+    <path android:pathData="M9,0H23A9,9 0 0,1 32,9V23A9,9 0 0,1 23,32H9A9,9 0 0,1 0,23V9A9,9 0 0,1 9,0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="32"
+                android:endY="32"
+                android:type="linear">
+                <item android:offset="0" android:color="#FF1D4ED8" />
+                <item android:offset="1" android:color="#FF0F2D8A" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Frosted Prism Base -->
+    <path
+        android:fillAlpha="0.18"
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5,21.5C5,20.6716 5.6716,20 6.5,20H25.5C26.3284,20 27,20.6716 27,21.5V23.5C27,24.8807 25.8807,26 24.5,26H7.5C6.1193,26 5,24.8807 5,23.5V21.5Z" />
+
+    <!-- 5 White-to-Cyan Soundwave Bars -->
+    <path android:pathData="M8.75,14A1.25,1.25 0 0,1 10,15.25V20.75A1.25,1.25 0 0,1 7.5,20.75V15.25A1.25,1.25 0 0,1 8.75,14ZM12.5,10.5A1.25,1.25 0 0,1 13.75,11.75V20.75A1.25,1.25 0 0,1 11.25,20.75V11.75A1.25,1.25 0 0,1 12.5,10.5ZM16.25,7.5A1.25,1.25 0 0,1 17.5,8.75V20.75A1.25,1.25 0 0,1 15,20.75V8.75A1.25,1.25 0 0,1 16.25,7.5ZM20,11.5A1.25,1.25 0 0,1 21.25,12.75V20.75A1.25,1.25 0 0,1 18.75,20.75V12.75A1.25,1.25 0 0,1 20,11.5ZM23.75,14.5A1.25,1.25 0 0,1 25,15.75V20.75A1.25,1.25 0 0,1 22.5,20.75V15.75A1.25,1.25 0 0,1 23.75,14.5Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="16"
+                android:startY="7"
+                android:endX="16"
+                android:endY="23"
+                android:type="linear">
+                <item android:offset="0" android:color="#FFFFFFFF" />
+                <item android:offset="1" android:color="#FF38BDF8" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

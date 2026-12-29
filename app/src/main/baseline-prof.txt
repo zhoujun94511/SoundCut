@@ -1,0 +1,17 @@
+# Baseline Profile rules for SoundCut startup & hot UI/media paths
+HSPLcom/soundcut/app/AudioExtractorApp;->onCreate()V
+HSPLcom/soundcut/app/MainActivity;->onCreate(Landroid/os/Bundle;)V
+Lcom/soundcut/app/data/DataStoreSettingsRepository;
+Lcom/soundcut/app/data/HistoryRepository;
+Lcom/soundcut/app/data/StorageManager;
+Lcom/soundcut/app/task/ExtractionTaskCoordinator;
+Lcom/soundcut/app/ui/MainViewModel;
+Lcom/soundcut/app/ui/SplashAndWelcomeKt;
+Lcom/soundcut/app/ui/AppShellKt;
+Lcom/soundcut/app/ui/HomeScreenKt;
+Lcom/soundcut/app/ui/LibraryScreenKt;
+Lcom/soundcut/app/ui/SettingsScreenKt;
+Lcom/soundcut/app/ui/icons/AppIcons;
+Lcom/soundcut/app/media/AndroidAudioExtractionEngine;
+Lcom/soundcut/app/media/M4aExtractorPipeline;
+Lcom/soundcut/app/media/PcmAudioProcessor;
